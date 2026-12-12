@@ -27,6 +27,22 @@ financial_tickers AS (
 
 ),
 
+-- A missing current listing must not requalify a verified foreign issuer.
+-- Use the last verified snapshot only where the current reference is absent.
+reference_rows AS (
+  SELECT ticker, market, issuer_origin, financial_schema_class,
+         source_contract_valid, source_as_of_date
+  FROM {{ ref('dim_security_master') }}
+  UNION ALL
+  SELECT h.ticker, h.market, 'FOREIGN_REGISTERED', CAST(NULL AS STRING),
+         TRUE, h.source_as_of_date
+  FROM {{ ref('retired_foreign_issuers') }} h
+  WHERE NOT EXISTS (
+    SELECT 1 FROM {{ ref('dim_security_master') }} current_ref
+    WHERE current_ref.ticker = h.ticker
+  )
+),
+
 classified AS (
 
   SELECT
@@ -66,7 +82,7 @@ classified AS (
     s.source_as_of_date
 
   FROM financial_tickers f
-  LEFT JOIN {{ ref('dim_security_master') }} s USING (ticker)
+  LEFT JOIN reference_rows s USING (ticker)
 
 )
 

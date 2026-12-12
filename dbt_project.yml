@@ -45,3 +45,10 @@ seeds:
         per_share_factor: float64
         share_factor: float64
         note: string
+
+    retired_foreign_issuers:
+      +column_types:
+        ticker: string
+        market: string
+        source_as_of_date: date
+        source_sha256: string

@@ -13,6 +13,8 @@ WITH raw_ranked AS (
     ) as row_num
   FROM 
     {{source('stock_data', 'monthly_revenue')}}
+  -- Preserve numeric security codes of all lengths, including historical TDRs.
+  WHERE NOT REGEXP_CONTAINS(REPLACE(ticker, ' ', ''), r'合計|總計|小計')
 )
 SELECT 
     ticker,
